@@ -1622,6 +1622,15 @@ a hack, it's how you get things done.
    the case value, after a range check that sends anything outside the cases to the default, which is the caution
    above. When the cases are spread out, they use a tree of comparisons instead, much like the first version.
 
+   C++ uses both halves of this tip for virtual functions. An object with virtual functions starts with a pointer to
+   its class's vtable, a table of function addresses, and a virtual call jumps through the right entry, much like the
+   table of JMPs. Multiple inheritance brings in the addition. If Dog inherits from Animal and Pet, the Pet part of a
+   Dog sits partway into the object, 16 bytes in under GCC and Clang, so turning a Dog pointer into a Pet pointer adds
+   16. A call through Pet's table that reaches Dog's own play has to get back to the whole Dog, so that entry isn't
+   play itself. It's a stub of two instructions that subtracts 16 and jumps to play, and debuggers show it as a
+   "non-virtual thunk". On CARDIAC it would be a few cells that add a constant to an address and jump, and you'd write
+   them yourself.
+
 ## Subroutines: JMP leaves the return address
 
 CARDIAC has no call and no return. What it has is JMP, which writes a jump back to the cell after it into cell 99
