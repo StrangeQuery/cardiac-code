@@ -1628,9 +1628,11 @@ a hack, it's how you get things done.
    Dog sits partway into the object, 16 bytes in under GCC and Clang, so turning a Dog pointer into a Pet pointer adds
    16. A call through Pet's table that reaches Dog's own play has to get back to the whole Dog, so that entry isn't
    play itself. It's a stub of two instructions that subtracts 16 and jumps to play, and debuggers show it as a
-   "non-virtual thunk". Amadeus Ferro walks through the layout and the stub in a
-   [post on LinkedIn](https://www.linkedin.com/posts/amadeusferro_cpp-c-linux-share-7533131007076777985-bCQ-/). On
-   CARDIAC it would be a few cells that add a constant to an address and jump, and you'd write them yourself.
+   "non-virtual thunk".[^1] On CARDIAC it would be a few cells that add a constant to an address and jump, and you'd
+   write them yourself.
+
+   [^1]: From Amadeus Ferro's
+   [post on LinkedIn](https://www.linkedin.com/posts/amadeusferro_cpp-c-linux-share-7533131007076777985-bCQ-/).
 
 ## Subroutines: JMP leaves the return address
 
