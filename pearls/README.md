@@ -1650,24 +1650,13 @@ a hack, it's how you get things done.
    from 9 to 15, and each command you add makes the ones after it dearer. One caution: the jump trusts the card. A
    command of 5 would land on cell 70, where there's nothing, so if the cards might be wrong, check the range first.
 
-   This is how compilers lower a dense switch statement. GCC and LLVM build a table of addresses and index it with
-   the case value, after a range check that sends anything outside the cases to the default, which is the caution
-   above. When the cases are spread out, they use a tree of comparisons instead, much like the first version.
+   #### In modern computing
 
-   C++ does both halves of this tip. An object with virtual functions starts with the address of its class's vtable,
-   a table of the addresses of its functions, and a virtual call jumps through one entry. That's the table of JMPs.
-
-   The addition comes with multiple inheritance. Say Dog inherits from both Animal and Pet. A Dog holds an Animal and
-   then a Pet, so under GCC and Clang its Pet part starts 16 bytes in. Code that takes a Pet knows nothing about Dog,
-   so when you hand it a Dog, the compiler adds 16 to the address.
-
-   That leaves one problem. When the Pet code calls play, Dog's play wants the whole Dog, not its Pet part. So the
-   entry in Pet's table isn't Dog's play. It's a stub of two instructions that subtracts 16 and jumps to play, and
-   debuggers call it a "non-virtual thunk".[^1] On CARDIAC you'd write the stub yourself, a few cells that take a
-   constant off an address and jump.
-
-   [^1]: From Amadeus Ferro's
-   [post on LinkedIn](https://www.linkedin.com/posts/amadeusferro_cpp-c-linux-share-7533131007076777985-bCQ-/).
+   In most languages, the code above would be written as a switch or case statement. GCC and LLVM face this exact
+   problem, and they solve it almost exactly the same way. When the case numbers are close together, they build a
+   table of addresses and use the case number to pick the entry, after checking that the number is one of the cases.
+   When the numbers are far apart, a table would be mostly empty, so they go back to asking, much like the first
+   version, but they arrange the questions so that each one rules out half of the cases that are left.
 
 ## Subroutines: JMP leaves the return address
 
