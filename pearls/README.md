@@ -1525,10 +1525,23 @@ a hack, it's how you get things done.
    autoincrement, which steps a pointer each time it's used, do in hardware what this tip does by hand.
 
 4. **Add the case number to a JMP.** Say you're writing a little calculator. Each card is a command from 0 to 4: add
-   1, take 1 away, double, times ten, or print the total.
+   1, subtract 1, double, times ten, or print the total.
 
-   You'd probably find out which command it is one question at a time: take 1 away and test, take 1 away and test.
-   The commands at the front are cheap, but each one further down pays for all the questions before it.
+   The obvious way to find out which command a card holds is to ask about each command in turn. Subtract 1, and if
+   the result is negative, the command was 0. Subtract 1 again, and if it's negative now, the command was 1, and so
+   on. Command 0 is found after one test, but command 4 has to wait for four, and every command you add makes the
+   ones after it slower.
+
+   ```text
+   loop:
+       read a command
+       if it's negative, stop
+       if it's 0, add 1 to the total
+       else if it's 1, subtract 1 from the total
+       else if it's 2, double the total
+       else if it's 3, multiply the total by ten
+       else print the total
+   ```
 
    ```
    cell  contents  notes
@@ -1549,7 +1562,7 @@ a hack, it's how you get things done.
     24      200    ADD 00
     25      651    STO 51
     26      810    JMP 10
-    27      151    CLA 51  cells 27-30: command 1: take 1 away
+    27      151    CLA 51  cells 27-30: command 1: subtract 1
     28      700    SUB 00
     29      651    STO 51
     30      810    JMP 10
@@ -1567,15 +1580,29 @@ a hack, it's how you get things done.
    ```
    <!-- input: 0 0 2 3 1 4 -1 -->
 
-   [Open in Cardigan](https://lab.strangequery.com/cardigan/ide/#name=add-the-case-number-to-a-jmp-1&cq=cell%20%20contents%20%20notes%0A%2010%20%20%20%20%20%20050%20%20%20%20INP%2050%20%20cells%2010-12%3A%20read%20commands%20until%20a%20negative%20one%0A%2011%20%20%20%20%20%20150%20%20%20%20CLA%2050%0A%2012%20%20%20%20%20%20339%20%20%20%20TAC%2039%0A%2013%20%20%20%20%20%20700%20%20%20%20SUB%2000%20%20cells%2013-20%3A%20which%20command%3F%20one%20SUB%20and%20one%20TAC%20for%20each%0A%2014%20%20%20%20%20%20323%20%20%20%20TAC%2023%0A%2015%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2016%20%20%20%20%20%20327%20%20%20%20TAC%2027%0A%2017%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2018%20%20%20%20%20%20331%20%20%20%20TAC%2031%0A%2019%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2020%20%20%20%20%20%20335%20%20%20%20TAC%2035%0A%2021%20%20%20%20%20%20551%20%20%20%20OUT%2051%20%20cells%2021-22%3A%20command%204%3A%20print%20the%20total%0A%2022%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2023%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2023-26%3A%20command%200%3A%20add%201%0A%2024%20%20%20%20%20%20200%20%20%20%20ADD%2000%0A%2025%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2026%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2027%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2027-30%3A%20command%201%3A%20take%201%20away%0A%2028%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2029%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2030%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2031%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2031-34%3A%20command%202%3A%20double%0A%2032%20%20%20%20%20%20251%20%20%20%20ADD%2051%0A%2033%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2034%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2035%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2035-38%3A%20command%203%3A%20times%20ten%0A%2036%20%20%20%20%20%20410%20%20%20%20SFT%2010%0A%2037%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2038%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2039%20%20%20%20%20%20900%20%20%20%20HRS%2000%0A%2050%20%20%20%20%20%20000%20%20%20%20the%20command%0A%2051%20%20%20%20%20%20000%20%20%20%20the%20total%0A&in=0%200%202%203%201%204%20-1)
+   [Open in Cardigan](https://lab.strangequery.com/cardigan/ide/#name=add-the-case-number-to-a-jmp-1&cq=cell%20%20contents%20%20notes%0A%2010%20%20%20%20%20%20050%20%20%20%20INP%2050%20%20cells%2010-12%3A%20read%20commands%20until%20a%20negative%20one%0A%2011%20%20%20%20%20%20150%20%20%20%20CLA%2050%0A%2012%20%20%20%20%20%20339%20%20%20%20TAC%2039%0A%2013%20%20%20%20%20%20700%20%20%20%20SUB%2000%20%20cells%2013-20%3A%20which%20command%3F%20one%20SUB%20and%20one%20TAC%20for%20each%0A%2014%20%20%20%20%20%20323%20%20%20%20TAC%2023%0A%2015%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2016%20%20%20%20%20%20327%20%20%20%20TAC%2027%0A%2017%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2018%20%20%20%20%20%20331%20%20%20%20TAC%2031%0A%2019%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2020%20%20%20%20%20%20335%20%20%20%20TAC%2035%0A%2021%20%20%20%20%20%20551%20%20%20%20OUT%2051%20%20cells%2021-22%3A%20command%204%3A%20print%20the%20total%0A%2022%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2023%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2023-26%3A%20command%200%3A%20add%201%0A%2024%20%20%20%20%20%20200%20%20%20%20ADD%2000%0A%2025%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2026%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2027%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2027-30%3A%20command%201%3A%20subtract%201%0A%2028%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2029%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2030%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2031%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2031-34%3A%20command%202%3A%20double%0A%2032%20%20%20%20%20%20251%20%20%20%20ADD%2051%0A%2033%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2034%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2035%20%20%20%20%20%20151%20%20%20%20CLA%2051%20%20cells%2035-38%3A%20command%203%3A%20times%20ten%0A%2036%20%20%20%20%20%20410%20%20%20%20SFT%2010%0A%2037%20%20%20%20%20%20651%20%20%20%20STO%2051%0A%2038%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2039%20%20%20%20%20%20900%20%20%20%20HRS%2000%0A%2050%20%20%20%20%20%20000%20%20%20%20the%20command%0A%2051%20%20%20%20%20%20000%20%20%20%20the%20total%0A&in=0%200%202%203%201%204%20-1)
 
-   Instead, jump straight to the command's code. Lay the commands out ten cells apart, so command k starts at cell 20
-   + 10k. SFT 10 makes 10k, adding JMP 20 makes the jump, and storing it in the next cell runs it. It's the same
+   The better way is to work out where the command's code is and jump straight there, the way a jump table does. Lay
+   the commands out ten cells apart, so command k starts at cell 20 + 10k. SFT 10 makes 10k, adding JMP 20 makes the jump, and
+   storing it in the next cell runs it. It's the same
    addition that reads an entry in "Lay a table out in decimal", aimed at code instead of data, and the gaps between
    the commands hold the variables, just as they do there. When the cases don't fit ten cells apart, add k to a JMP
-   aimed at a table of JMPs, one for each case. Brian L. Stuart's
+   aimed at a table of JMPs, one for each case, which is a jump table in the usual sense. Brian L. Stuart's
    [CARDIAC page](https://www.cs.drexel.edu/~bls96/museum/cardiac.html) shows the same addition for reaching element
    i of an array, with CLA and STO.
+
+   ```text
+   loop:
+       read a command
+       if it's negative, stop
+       jump to cell 20 + 10 × the command
+
+   cell 20: add 1 to the total, then back to the loop
+   cell 30: subtract 1 from the total, then back to the loop
+   cell 40: double the total, then back to the loop
+   cell 50: multiply the total by ten, then back to the loop
+   cell 60: print the total, then back to the loop
+   ```
 
    ```
    cell  contents  notes
@@ -1594,7 +1621,7 @@ a hack, it's how you get things done.
     25      000    cells 25-27, in the gap: the command, the total, and JMP 20
     26      000
     27      820    JMP 20
-    30      126    CLA 26  cells 30-33: command 1: take 1 away
+    30      126    CLA 26  cells 30-33: command 1: subtract 1
     31      700    SUB 00
     32      626    STO 26
     33      810    JMP 10
@@ -1611,7 +1638,9 @@ a hack, it's how you get things done.
    ```
    <!-- input: 0 0 2 3 1 4 -1 -->
 
-   [Open in Cardigan](https://lab.strangequery.com/cardigan/ide/#name=add-the-case-number-to-a-jmp-2&cq=cell%20%20contents%20%20notes%0A%2010%20%20%20%20%20%20025%20%20%20%20INP%2025%20%20cells%2010-12%3A%20read%20commands%20until%20a%20negative%20one%0A%2011%20%20%20%20%20%20125%20%20%20%20CLA%2025%0A%2012%20%20%20%20%20%20317%20%20%20%20TAC%2017%0A%2013%20%20%20%20%20%20410%20%20%20%20SFT%2010%20%20cells%2013-16%3A%20command%20k%20starts%20at%20cell%2020%20%2B%2010k%2C%20so%20add%2010k%20to%20JMP%2020%20and%20run%20it%0A%2014%20%20%20%20%20%20227%20%20%20%20ADD%2027%0A%2015%20%20%20%20%20%20616%20%20%20%20STO%2016%0A%2016%20%20%20%20%20%20800%20%20%20%20JMP%2000%20%20JMP%2020%20%2B%2010k%2C%20written%20by%20the%20cell%20before%0A%2017%20%20%20%20%20%20900%20%20%20%20HRS%2000%0A%2020%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2020-23%3A%20command%200%3A%20add%201%0A%2021%20%20%20%20%20%20200%20%20%20%20ADD%2000%0A%2022%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2023%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2025%20%20%20%20%20%20000%20%20%20%20cells%2025-27%2C%20in%20the%20gap%3A%20the%20command%2C%20the%20total%2C%20and%20JMP%2020%0A%2026%20%20%20%20%20%20000%0A%2027%20%20%20%20%20%20820%20%20%20%20JMP%2020%0A%2030%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2030-33%3A%20command%201%3A%20take%201%20away%0A%2031%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2032%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2033%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2040%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2040-43%3A%20command%202%3A%20double%0A%2041%20%20%20%20%20%20226%20%20%20%20ADD%2026%0A%2042%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2043%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2050%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2050-53%3A%20command%203%3A%20times%20ten%0A%2051%20%20%20%20%20%20410%20%20%20%20SFT%2010%0A%2052%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2053%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2060%20%20%20%20%20%20526%20%20%20%20OUT%2026%20%20cells%2060-61%3A%20command%204%3A%20print%20the%20total%0A%2061%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A&in=0%200%202%203%201%204%20-1)
+   [Open in Cardigan](https://lab.strangequery.com/cardigan/ide/#name=add-the-case-number-to-a-jmp-2&cq=cell%20%20contents%20%20notes%0A%2010%20%20%20%20%20%20025%20%20%20%20INP%2025%20%20cells%2010-12%3A%20read%20commands%20until%20a%20negative%20one%0A%2011%20%20%20%20%20%20125%20%20%20%20CLA%2025%0A%2012%20%20%20%20%20%20317%20%20%20%20TAC%2017%0A%2013%20%20%20%20%20%20410%20%20%20%20SFT%2010%20%20cells%2013-16%3A%20command%20k%20starts%20at%20cell%2020%20%2B%2010k%2C%20so%20add%2010k%20to%20JMP%2020%20and%20run%20it%0A%2014%20%20%20%20%20%20227%20%20%20%20ADD%2027%0A%2015%20%20%20%20%20%20616%20%20%20%20STO%2016%0A%2016%20%20%20%20%20%20800%20%20%20%20JMP%2000%20%20JMP%2020%20%2B%2010k%2C%20written%20by%20the%20cell%20before%0A%2017%20%20%20%20%20%20900%20%20%20%20HRS%2000%0A%2020%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2020-23%3A%20command%200%3A%20add%201%0A%2021%20%20%20%20%20%20200%20%20%20%20ADD%2000%0A%2022%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2023%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2025%20%20%20%20%20%20000%20%20%20%20cells%2025-27%2C%20in%20the%20gap%3A%20the%20command%2C%20the%20total%2C%20and%20JMP%2020%0A%2026%20%20%20%20%20%20000%0A%2027%20%20%20%20%20%20820%20%20%20%20JMP%2020%0A%2030%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2030-33%3A%20command%201%3A%20subtract%201%0A%2031%20%20%20%20%20%20700%20%20%20%20SUB%2000%0A%2032%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2033%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2040%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2040-43%3A%20command%202%3A%20double%0A%2041%20%20%20%20%20%20226%20%20%20%20ADD%2026%0A%2042%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2043%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2050%20%20%20%20%20%20126%20%20%20%20CLA%2026%20%20cells%2050-53%3A%20command%203%3A%20times%20ten%0A%2051%20%20%20%20%20%20410%20%20%20%20SFT%2010%0A%2052%20%20%20%20%20%20626%20%20%20%20STO%2026%0A%2053%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A%2060%20%20%20%20%20%20526%20%20%20%20OUT%2026%20%20cells%2060-61%3A%20command%204%3A%20print%20the%20total%0A%2061%20%20%20%20%20%20810%20%20%20%20JMP%2010%0A&in=0%200%202%203%201%204%20-1)
+
+   <!-- maps -->
 
    Both print 39. Asking takes 32 cells and runs 74 instructions; jumping takes 29 cells and runs 68. With the jump,
    every command costs 11 instructions, or 9 for print, wherever it is in the list. With the questions it's anywhere
@@ -1622,14 +1651,17 @@ a hack, it's how you get things done.
    the case value, after a range check that sends anything outside the cases to the default, which is the caution
    above. When the cases are spread out, they use a tree of comparisons instead, much like the first version.
 
-   C++ uses both halves of this tip for virtual functions. An object with virtual functions starts with a pointer to
-   its class's vtable, a table of function addresses, and a virtual call jumps through the right entry, much like the
-   table of JMPs. Multiple inheritance brings in the addition. If Dog inherits from Animal and Pet, the Pet part of a
-   Dog sits partway into the object, 16 bytes in under GCC and Clang, so turning a Dog pointer into a Pet pointer adds
-   16. A call through Pet's table that reaches Dog's own play has to get back to the whole Dog, so that entry isn't
-   play itself. It's a stub of two instructions that subtracts 16 and jumps to play, and debuggers show it as a
-   "non-virtual thunk".[^1] On CARDIAC it would be a few cells that add a constant to an address and jump, and you'd
-   write them yourself.
+   C++ does both halves of this tip. An object with virtual functions starts with the address of its class's vtable,
+   a table of the addresses of its functions, and a virtual call jumps through one entry. That's the table of JMPs.
+
+   The addition comes with multiple inheritance. Say Dog inherits from both Animal and Pet. A Dog holds an Animal and
+   then a Pet, so under GCC and Clang its Pet part starts 16 bytes in. Code that takes a Pet knows nothing about Dog,
+   so when you hand it a Dog, the compiler adds 16 to the address.
+
+   That leaves one problem. When the Pet code calls play, Dog's play wants the whole Dog, not its Pet part. So the
+   entry in Pet's table isn't Dog's play. It's a stub of two instructions that subtracts 16 and jumps to play, and
+   debuggers call it a "non-virtual thunk".[^1] On CARDIAC you'd write the stub yourself, a few cells that take a
+   constant off an address and jump.
 
    [^1]: From Amadeus Ferro's
    [post on LinkedIn](https://www.linkedin.com/posts/amadeusferro_cpp-c-linux-share-7533131007076777985-bCQ-/).
